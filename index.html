@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a56db">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="电梯检验计算器">
+<link rel="manifest" href="manifest.json">
+<title>电梯检验空间计算器</title>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --border: #e2e5ea;
+    --text: #1a1a2e;
+    --text-secondary: #5f6b7a;
+    --primary: #1a56db;
+    --primary-hover: #1447b3;
+    --primary-light: #e8effd;
+    --danger: #e03131;
+    --danger-hover: #c62828;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --font: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", sans-serif;
+    --transition: 0.15s ease;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { width: 100%; max-width: 1080px; }
+
+  .header { text-align: center; margin-bottom: 24px; }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .header p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 350px 1fr 220px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+    background: #fafbfc;
+  }
+  .card-body { padding: 16px 18px; }
+
+  /* Input */
+  .input-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 0;
+    gap: 8px;
+  }
+  .input-row label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex: 1;
+  }
+  .input-row input {
+    width: 94px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: var(--font);
+    text-align: right;
+    transition: var(--transition);
+    color: var(--text);
+    background: #fafbfc;
+  }
+  .input-row input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    background: #fff;
+  }
+
+  /* Section header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .section-header span {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .section-header::before {
+    content: "";
+    width: 3px;
+    height: 16px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+  #results .section-header:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font);
+  }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); width: 100%; }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-danger { background: #fff; color: var(--danger); border: 1px solid var(--danger); width: 100%; font-size: 12px; padding: 5px 10px; }
+  .btn-danger:hover { background: #fef2f2; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+
+  /* Results */
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 10px;
+    background: #fafbfc;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .result-item .label { font-size: 13px; color: var(--text-secondary); }
+  .result-item .value { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-item.highlight { background: var(--primary-light); border-color: var(--primary); }
+  .result-item.highlight .value { color: var(--primary); }
+
+  /* Project list */
+  .project-list {
+    list-style: none;
+    max-height: 370px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .project-list li {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-secondary);
+    user-select: none;
+  }
+  .project-list li:hover { background: #f5f6f8; color: var(--text); }
+  .project-list li:active { background: var(--primary-light); }
+  .project-list li:last-child { border-bottom: none; }
+  .project-empty { padding: 24px 12px; text-align: center; font-size: 13px; color: #aaa; }
+
+  .hint { font-size: 11px; color: #999; margin-top: 8px; text-align: center; }
+
+  @media (max-width: 940px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .project-list::-webkit-scrollbar { width: 4px; }
+  .project-list::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>电梯检验底坑 / 顶部空间计算</h1>
+  </div>
+
+  <div class="layout">
+
+    <!-- 左：输入 -->
+    <div class="card">
+      <div class="card-header">实测输入</div>
+      <div class="card-body">
+
+        <div class="input-row">
+          <label>速度 v (m/s)</label>
+          <input id="i-speed" type="text" inputmode="decimal" value="1.75">
+        </div>
+
+        <div class="section-header"><span>底坑空间</span></div>
+
+        <div class="input-row"><label>L1</label><input id="i-L1" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>L2</label><input id="i-L2" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>对重缓冲器至对重撞板距离</label><input id="i-dz_jl" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>轿厢缓冲器至轿厢撞板距离</label><input id="i-jx_jl" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>缓冲器行程</label><input id="i-hcq_xc" type="text" inputmode="decimal"></div>
+
+        <div class="section-header"><span>顶部空间</span></div>
+
+        <div class="input-row"><label>轿厢制导行程</label><input id="i-jx_zd" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>对重制导行程</label><input id="i-dz_zd" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>ha</label><input id="i-ha" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>hb</label><input id="i-hb" type="text" inputmode="decimal"></div>
+        <div class="input-row"><label>hc</label><input id="i-hc" type="text" inputmode="decimal"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calc()">计 算</button>
+          <button class="btn btn-outline" onclick="save()">保存项目</button>
+        </div>
+        <p class="hint">修改数据后点「计算」刷新结果</p>
+      </div>
+    </div>
+
+    <!-- 中：结果 -->
+    <div class="card">
+      <div class="card-header">计算结果</div>
+      <div class="card-body">
+        <div id="results" class="card-body" style="padding:8px 0;"></div>
+      </div>
+    </div>
+
+    <!-- 右：项目 -->
+    <div class="card">
+      <div class="card-header">已保存项目</div>
+      <div class="card-body" style="padding:0;">
+        <ul class="project-list" id="plist"></ul>
+        <div style="padding:8px 10px;border-top:1px solid var(--border);">
+          <button class="btn btn-danger" onclick="del()">删除选中</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SK = 'ec_projects', LK = 'ec_last';
+const FLDS = ['L1','L2','dz_jl','jx_jl','hcq_xc','jx_zd','dz_zd','ha','hb','hc'];
+const RKS  = ['L1','L2','对重最大','轿厢制导','对重制导','ha','hb','hc'];
+const DEFS = {speed:'1.75',L1:'1.15',L2:'0.68',dz_jl:'0.34',jx_jl:'0.165',hcq_xc:'0.21',jx_zd:'3.3',dz_zd:'3.53',ha:'4.05',hb:'3.35',hc:'3.05'};
+
+const RESULT_SECTIONS = [
+  {title:'底坑空间', items:[
+    {key:'L1', label:'L1'},
+    {key:'L2', label:'L2'},
+    {key:'对重最大', label:'标示最大允许值', hl:true},
+  ]},
+  {title:'顶部空间', items:[
+    {key:'轿厢制导', label:'轿厢制导行程'},
+    {key:'对重制导', label:'对重制导行程'},
+    {key:'ha', label:'ha'},
+    {key:'hb', label:'hb'},
+    {key:'hc', label:'hc'},
+  ]},
+];
+
+let projects = {}, sel = null;
+
+function load(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } }
+function store(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+function g(id) { return document.getElementById('i-' + id); }
+function gv(id) { const v = parseFloat(g(id).value.trim()); return isNaN(v) ? null : v; }
+
+function calc() {
+  const v = gv('speed');
+  const vals = {}; for (const f of FLDS) vals[f] = gv(f);
+  if (Object.values(vals).some(x => x === null) || v === null) {
+    document.getElementById('results').innerHTML = '<div style="grid-column:1/-1;color:#e03131;font-size:13px;text-align:center;">请填写所有输入字段</div>';
+    return;
+  }
+  const dz=vals.dz_jl, jx=vals.jx_jl, xc=vals.hcq_xc;
+  const ha=vals.ha, hb=vals.hb, hc=vals.hc;
+  const jz=vals.jx_zd, dd=vals.dz_zd;
+  const v2=v*v, v35=0.035*v2, base=xc+v35;
+  const dzT=dz+xc+v35, jxT=jx+xc+v35;
+  const dzMax = Math.min(hc-base-0.3, hb-base-0.1, ha-base-1, jz-base-0.1);
+  const R = {
+    L1:vals.L1-(jx+xc), L2:vals.L2-(jx+xc), '对重最大':dzMax,
+    '轿厢制导':jz-dzT, '对重制导':dd-jxT, ha:ha-dzT, hb:hb-dzT, hc:hc-dzT
+  };
+  const div = document.getElementById('results');
+  let html = '';
+  for (const sec of RESULT_SECTIONS) {
+    html += `<div class="section-header" style="margin:4px 18px;"><span>${sec.title}</span></div>`;
+    for (const item of sec.items) {
+      const hl = item.hl ? ' highlight' : '';
+      html += `<div class="result-item${hl}" style="margin:2px 18px;"><span class="label">${item.label}</span><span class="value">${R[item.key].toFixed(6)}</span></div>`;
+    }
+  }
+  div.innerHTML = html;
+  // 保存本次
+  const inp = {speed:v}; for (const f of FLDS) inp[f]=vals[f];
+  store(LK, inp);
+}
+
+function refreshList() {
+  projects = load(SK) || {};
+  const list = document.getElementById('plist');
+  const names = Object.keys(projects).sort();
+  if (!names.length) { list.innerHTML = '<div class="project-empty">暂无保存的项目</div>'; return; }
+  list.innerHTML = names.map(n => `<li data-name="${n}">${n}</li>`).join('');
+  list.querySelectorAll('li').forEach(li => {
+    li.onclick = function() {
+      list.querySelectorAll('li').forEach(l => l.style.cssText = '');
+      this.style.background = 'var(--primary-light)';
+      this.style.color = 'var(--primary)';
+      sel = this.dataset.name;
+    };
+    li.ondblclick = () => loadProject(li.dataset.name);
+  });
+}
+
+function save() {
+  const v = gv('speed'); const vals={}; for (const f of FLDS) vals[f]=gv(f);
+  if (Object.values(vals).some(x=>x===null)||v===null) { alert('请先填写所有输入字段'); return; }
+  const name = prompt('项目名称：'); if (!name) return;
+  if (projects[name] && !confirm(`「${name}」已存在，覆盖？`)) return;
+  calc();
+  const res = {}; RKS.forEach((k,i) => {
+    res[k] = document.querySelectorAll('#results .result-item .value')[i]?.textContent || '';
+  });
+  projects[name] = {inputs:{speed:v,...vals}, results:res};
+  store(SK, projects);
+  refreshList();
+}
+
+function loadProject(name) {
+  const d = projects[name]; if (!d) return;
+  const inp = d.inputs || {};
+  g('speed').value = inp.speed ?? '';
+  for (const f of FLDS) g(f).value = inp[f] ?? '';
+  calc();
+  sel = name;
+  refreshList();
+}
+
+function del() {
+  if (!sel) { alert('请在右侧列表选中一个项目'); return; }
+  if (!confirm(`删除「${sel}」？`)) return;
+  delete projects[sel]; store(SK, projects); sel=null; refreshList();
+}
+
+// init
+(function() {
+  const last = load(LK);
+  g('speed').value = (last && last.speed != null) ? last.speed : DEFS.speed;
+  for (const f of FLDS) g(f).value = (last && last[f] != null) ? String(last[f]) : DEFS[f];
+  projects = load(SK) || {};
+  refreshList();
+  calc();
+})();
+
+// auto-calc on input
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
